@@ -97,10 +97,11 @@ class DeviceSettingsTest(unittest.TestCase):
 
   def test_developer_groups_driving_controls_and_resets_separately_from_services(self):
     from openpilot.starpilot.longitudinal.enhanced_stop_hold import KEY as HOLD_KEY
+    from openpilot.starpilot.ui.external_radar_feature import SETUP_KEY as EXTERNAL_RADAR_KEY
     service = SimpleNamespace(call=Mock(side_effect=RuntimeError("off")))
     owner = DeviceSettingsOwner(self.params, lambda: self.parked, starport=lambda: service)
     self.assertEqual([row.key for row in owner.snapshot("developer").rows],
-                     [KEY, HOLD_KEY, DRIVER_MONITORING_RESET, CALIBRATION_RESET])
+                     [KEY, HOLD_KEY, EXTERNAL_RADAR_KEY, DRIVER_MONITORING_RESET, CALIBRATION_RESET])
     self.assertNotIn("resets", PAGES)
     service.call.assert_not_called()
     self.assertEqual(owner.snapshot("starport_options").rows, ())

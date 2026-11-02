@@ -393,6 +393,8 @@ export const SettingsPage = {
         if (data.page !== "hub" && data.levels) this.state.pageLevels[data.page] = data.levels
       }
       this.ensureVisibleSelection()
+      // A sub-page whose feature was just removed (such as External Radar's Remove Setup) has nothing left to show.
+      if (data && data.page !== this.initialPage && Array.isArray(data.rows) && !data.rows.length) this.back()
     },
     advancedMode() { this.ensureVisibleSelection() },
     "state.settingsPreference.saving"(saving) { if (!saving) this.ensureVisibleSelection() },

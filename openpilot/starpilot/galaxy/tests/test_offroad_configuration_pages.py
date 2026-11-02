@@ -58,10 +58,10 @@ class TestOffroadConfigurationPages(unittest.TestCase):
             expected = saved[name]
             if name == 'developer':
               # gated by Park, not by the vehicle
-              self.assertEqual([row[0] for row in expected[:2]], ['Use VOACC', 'Always Hold Enhanced Stops'])
-              self.assertEqual([row[1] for row in expected[:2]], [False, False])
-              self.assertEqual([row[1] for row in current[:2]], [True, True])
-              expected = [(row[0], True, *row[2:]) for row in expected[:2]] + expected[2:]
+              self.assertEqual([row[0] for row in expected[:3]], ['Use VOACC', 'Always Hold Enhanced Stops', 'External Radar Setup'])
+              self.assertEqual([row[1] for row in expected[:3]], [False, False, False])
+              self.assertEqual([row[1] for row in current[:3]], [True, True, True])
+              expected = [(row[0], True, *row[2:]) for row in expected[:3]] + expected[3:]
             if name == 'profiles':
               # Saved configuration uses the native catalog; this preference is Galaxy-only.
               label = 'Disengage on Accelerator Pedal'
