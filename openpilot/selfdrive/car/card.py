@@ -217,8 +217,11 @@ class Car(VehicleKeepalive):
       # Camera radar selection depends on the observed bus, not a persistent CarParams field.
       camera_family = 0
 
+      startup_fingerprints = {}
+
       def pre_create_hook(cp, candidate, fingerprints, car_fw):
         nonlocal honda_cluster_camera, camera_family
+        startup_fingerprints.update(fingerprints)
         if cp.brand == 'hyundai':
           from opendbc.car.hyundai.radar_interface import camera_radar_track_family
           camera_family = camera_radar_track_family(cp, fingerprints, car_fw)
@@ -334,6 +337,9 @@ class Car(VehicleKeepalive):
         self.RI = HyundaiRadar(self.CI.CP, camera_family=camera_family)
       else:
         self.RI = interfaces[self.CI.CP.carFingerprint].RadarInterface(self.CI.CP)
+      from openpilot.starpilot.car.external_radar.runtime import install as install_external_radar
+      self.RI, self.external_radar = install_external_radar(self.RI, self.CI.CP, self.params, startup_fingerprints,
+                                                            enabled=openpilot_enabled_toggle)
       self.CP = self.CI.CP
 
       self.params.put_bool("FirmwareQueryDone", True, block=True)
@@ -342,6 +348,7 @@ class Car(VehicleKeepalive):
       if RI is None:
         raise ValueError('explicit car interface requires a radar interface')
       self.RI = RI
+      self.external_radar = None
 
     if (self.CP.carFingerprint == HYUNDAI_CAR.HYUNDAI_PALISADE_2023 and self.CP.openpilotLongitudinalControl and
         not self.CP.radarUnavailable and getattr(self.RI, "gv70", False)):
@@ -1326,6 +1333,11 @@ class Car(VehicleKeepalive):
         except (UnknownKeyName, OSError):
           cloudlog.warning("Could not save brake light detection")
         self.pending_lamp_update = None
+    if getattr(self, 'external_radar', None) is not None:
+      if companion is None:
+        companion = messaging.new_message('starpilotCarState', valid=bool(cs_send.valid), logMonoTime=car_state_ns)
+      companion.starpilotCarState.sourceCarStateMonoTime = car_state_ns
+      self.external_radar.write(companion.starpilotCarState.externalRadar)
     self.car_gps_publisher.update(self.CI.CS, self.pm, companion)
     self.pm.send('carState', cs_send)
     if getattr(self, 'learning_stamp_observer', None) is not None:

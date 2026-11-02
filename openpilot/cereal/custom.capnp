@@ -234,6 +234,19 @@ struct StarPilotCarState @0xf35cc4560bbf6ec2 {
   toyotaRadarBrakeHold @42 :Bool;  # paired carState is in the brake-only Prius radar hold
   preapRadarStatus @43 :UInt8;  # Tesla pre-AP radar: 0 = leads available, 1 = points withheld, 2 = radar silent
   preapFollowDial @44 :UInt8;  # Tesla pre-AP cruise-stalk distance dial: 1..7, 0 = not reported
+  externalRadar @45 :ExternalRadar;
+
+  struct ExternalRadar {
+    status @0 :Status;
+    faultReason @1 :FaultReason;  # the last fault; kept through recovery and when disabled
+    faultCount @2 :UInt8;  # fallback episodes this drive; enough of them disable the radar until restart
+    passive @3 :Bool;  # decoded and health-checked, never sent to radard
+    objectCount @4 :UInt8;  # objects in the last complete radar cycle, before filtering
+    blockedReason @5 :Text;  # why a configured radar was not started
+
+    enum Status { off @0; blocked @1; searching @2; active @3; fallback @4; disabled @5; }
+    enum FaultReason { none @0; cycleTimeout @1; stateTimeout @2; sensorIdMismatch @3; }
+  }
 
   struct ToyotaCruise {
     version @0 :UInt16;
