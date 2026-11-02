@@ -406,6 +406,7 @@ inline static std::unordered_map<std::string, ParamKeyAttributes> keys = {
     {"TeslaPreAPRadarIgnoreHwFail", {PERSISTENT, BOOL, "0"}},
     {"TeslaPreAPRadarReadVin", {PERSISTENT, BOOL, "0"}},
     {"TeslaPreAPRadarVinReadStatus", {CLEAR_ON_MANAGER_START, STRING}},
+    {"ExternalRadarConfig", {PERSISTENT, JSON}},
     {"NAPRadarOffset", {PERSISTENT, FLOAT, "0.0"}},
     {"NAPPedalCalibDone", {PERSISTENT, BOOL, "0"}},
     {"NAPPedalCanBus", {PERSISTENT, INT, "2"}},
