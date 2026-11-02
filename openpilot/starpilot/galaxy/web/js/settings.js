@@ -713,6 +713,8 @@ export const SettingsPage = {
         if (data.page !== "hub" && data.levels) this.state.pageLevels[data.page] = data.levels
       }
       this.ensureVisibleSelection()
+      // External Radar's Remove Setup leaves its own page with nothing to show.
+      if (data?.page === "vehicle/external_radar" && this.initialPage !== data.page && !data.rows?.length) this.back()
     },
     advancedMode() { this.ensureVisibleSelection() },
     "state.settingsPreference.saving"(saving) { if (!saving) this.ensureVisibleSelection() },

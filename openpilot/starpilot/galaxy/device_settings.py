@@ -6,6 +6,8 @@ from openpilot.starpilot.ui.calibration_reset import calibration_reset
 from openpilot.starpilot.saved_document import commit_exact
 from openpilot.starpilot.saved_source import read_saved
 from openpilot.starpilot.system.starport import head_unit_fixes
+from openpilot.starpilot.ui.external_radar_feature import (SETUP_DESCRIPTION as EXTERNAL_RADAR_DESCRIPTION, SETUP_KEY as EXTERNAL_RADAR_KEY,
+                                                          SETUP_LOCKED_REASON as EXTERNAL_RADAR_LOCKED, setup_saved as external_radar_saved)
 from openpilot.starpilot.ui.feature_settings_state import HEADING_PREFIX, FeatureRow, FeatureSettingsState, SettingLevel
 
 
@@ -153,7 +155,16 @@ class DeviceSettingsOwner:
               if parked else "Park the vehicle to change this setting.")
     safe_row = FeatureRow(SAFE_MODE, "Safe Mode", ("On" if safe == b"1" else "Off") if valid else "Unavailable",
                           safe, available=parked and valid, reason=reason if valid else "Invalid saved value", level=SettingLevel.ADVANCED)
-    return row, hold_row, safe_row
+    radar_raw, radar_readable = read_saved(self.params, EXTERNAL_RADAR_KEY, 8)
+    radar_valid = radar_readable and radar_raw in (None, b"0", b"1")
+    radar_locked = external_radar_saved(self.params)
+    radar_row = FeatureRow(EXTERNAL_RADAR_KEY, "External Radar Setup",
+                           ("On" if radar_raw == b"1" or radar_locked else "Off") if radar_valid else "Invalid saved value",
+                           radar_raw, ("Off", "On") if radar_valid else (), available=parked and radar_valid and not radar_locked,
+                           reason=(EXTERNAL_RADAR_LOCKED if radar_locked else EXTERNAL_RADAR_DESCRIPTION if parked else
+                                   "Park the vehicle to change this setting.") if radar_valid else "Invalid saved value",
+                           default_value=None if radar_locked else "Off", level=SettingLevel.ADVANCED)
+    return row, hold_row, safe_row, radar_row
 
   def _reset_rows(self):
     rhd_raw, rhd_readable = read_saved(self.params, "IsRhdDetected", 8)
@@ -226,7 +237,9 @@ class DeviceSettingsOwner:
       return self._apply_experiment_rule(request)
     if request.key == SAFE_MODE and not request.confirmation:
       return False
-    if (request.key not in (KEY, HOLD_KEY, SAFE_MODE, *RECORDING_SETTINGS) or
+    if request.key == EXTERNAL_RADAR_KEY and external_radar_saved(self.params):
+      return False
+    if (request.key not in (KEY, HOLD_KEY, SAFE_MODE, EXTERNAL_RADAR_KEY, *RECORDING_SETTINGS) or
         request.value not in ("Off", "On") or request.expected not in (None, b"0", b"1")):
       return False
     result = commit_exact(self.params, key=request.key, max_bytes=8, raw=b"1" if request.value == "On" else b"0",

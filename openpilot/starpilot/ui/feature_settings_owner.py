@@ -98,6 +98,7 @@ from openpilot.starpilot.ui.gm_tune_feature import GmTuneFeature, GmTruckFeature
 from openpilot.starpilot.car.gm.tune_preferences import KEY as GM_TUNE_KEY
 from openpilot.starpilot.car.gm.radar_recovery import KEY as RADAR_RECOVERY_KEY
 from openpilot.starpilot.ui.volt_radar_feature import VoltRadarFeature
+from openpilot.starpilot.ui.external_radar_feature import ExternalRadarFeature, KEYS as EXTERNAL_RADAR_KEYS
 from openpilot.starpilot.ui.panda_wake_feature import PandaWakeFeature
 from openpilot.starpilot.ui.model_personality_feature import ModelPersonalityFeature, PREFIX as MODEL_INPUT_PREFIX
 from openpilot.starpilot.panda_wake import KEYS as PANDA_WAKE_KEYS
@@ -182,6 +183,7 @@ class FeatureSettingsOwner:
     self.gm_truck = GmTruckFeature(self)
     self.gm_ev_preset = GmEvPresetFeature(self)
     self.volt_radar = VoltRadarFeature(self, galaxy=galaxy)
+    self.external_radar = ExternalRadarFeature(self, galaxy=galaxy)
     self.panda_wake = PandaWakeFeature(self, galaxy=galaxy)
     self.traffic_profiles = TrafficFeature(self)
     self.model_personality = ModelPersonalityFeature(self)
@@ -1010,7 +1012,7 @@ class FeatureSettingsOwner:
           self.gm_tune.capability() is not None or self.gm_truck.capability() is not None or
           self.gm_ev_preset.capability() is not None or self.volt_radar.capability() is not None or
           self.panda_wake.capability() is not None or FordRearFogFeature(self).capability() is not None or
-          preap_radar_capability(self.vehicle_params()) is not None):
+          preap_radar_capability(self.vehicle_params()) is not None or self.external_radar.capability() is not None):
         rows.append(FeatureRow("", "Vehicle Settings", "Configure features supported by your vehicle", page=FeaturePage.VEHICLE, available=True))
       rows.append(FeatureRow("", "Driving Personalities", "Adjust Aggressive, Standard, Relaxed and Traffic profiles",
                              page=FeaturePage.PERSONALITIES, available=True))
@@ -1064,6 +1066,9 @@ class FeatureSettingsOwner:
                              reason="" if learning.resettable else "No saved learning" if learning.valid and not learning.has_samples else
                                     "Park to reset saved learning" if not parked else "Saved learning is currently in use",
                              vehicle_fingerprint=self.vehicle_fingerprint(), dependencies=learning.sources))
+    elif page == FeaturePage.EXTERNAL_RADAR:
+      title = "External Radar"
+      rows.extend(self.external_radar.rows())
     elif page == FeaturePage.BLUEPILOT:
       title = "BluePilot Controller Options"
       rows.extend(FordBluePilotFeature(self).rows(parked, options=True))
@@ -1436,6 +1441,8 @@ class FeatureSettingsOwner:
         if page == FeaturePage.TUNING else
         "Configure features supported by this vehicle. Restart requirements are shown with each setting."
         if page in (FeaturePage.VEHICLE, FeaturePage.VEHICLE_PEDAL, FeaturePage.VEHICLE_RADAR) else
+        "Experimental. Set up an add-on Nanoradar MR76 while parked; changes apply after restart."
+        if page == FeaturePage.EXTERNAL_RADAR else
         "Configure automatic Chill and End to End switching."
         if page in (
             FeaturePage.CONDITIONAL,
@@ -1511,6 +1518,8 @@ class FeatureSettingsOwner:
       return self.preap_radar.apply(request)
     if key == "TeslaCoopSteering":
       return self.tesla_coop.apply(request)
+    if key in EXTERNAL_RADAR_KEYS:
+      return self.external_radar.apply(request)
     if key in TESLA_SCREEN_KEYS:
       return self.tesla_screen.apply(request)
     if key == GM_TUNE_KEY:

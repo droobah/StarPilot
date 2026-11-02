@@ -38,7 +38,7 @@ from openpilot.starpilot.ui.feature_settings_state import (
   FeatureRow, FeatureSettingsRequest, SettingLevel, setting_levels, FEATURE_CONFIRM_ACTIONS, is_heading, is_long_confirm_action, row_change, row_default,
 )
 from openpilot.starpilot.saved_source import read_saved
-from openpilot.starpilot.galaxy.device_settings import CALIBRATION_RESET, DRIVER_MONITORING_RESET, KEY as VOACC_KEY, HOLD_KEY, SAFE_MODE, DeviceSettingsOwner
+from openpilot.starpilot.galaxy.device_settings import CALIBRATION_RESET, DRIVER_MONITORING_RESET, KEY as VOACC_KEY, HOLD_KEY, SAFE_MODE, EXTERNAL_RADAR_KEY, DeviceSettingsOwner
 from openpilot.starpilot.speed_limits.vision_gate import diagnostic_choice_enabled
 from openpilot.starpilot.parked_evidence import ParkedEvidence, RESUME_SKEW_NS, fresh_offroad, host_parked
 from openpilot.starpilot.ui.pip_owner import EDITOR as PIP_EDITOR, FORMAT_PREFIX as PIP_FORMAT_PREFIX, RESET as PIP_RESET, PiPOwner, validated_editor_draft
@@ -47,7 +47,7 @@ from openpilot.starpilot.ui.sentry_owner import RESET as SENTRY_RESET, SentryOwn
 from openpilot.starpilot.ui.vasm_owner import ANNOTATION as VASM_ANNOTATION, RESET as VASM_RESET, VASMOwner, validated_annotation
 
 
-PAGES = frozenset(("hub", "developer", "localization", "starport_options", "vehicle", "vehicle/pedal", "vehicle/radar",
+PAGES = frozenset(("hub", "developer", "localization", "starport_options", "vehicle", "vehicle/pedal", "vehicle/radar", "vehicle/external_radar",
                    "slc", "lane", "lane_change", "profiles", "profiles/developer", "personalities",
                    "traffic", "aggressive", "standard", "relaxed",
                    "curve", "torque", "torque/developer", "tuning", "torque/bluepilot", "aol", "wheel", "appearance", "display",
@@ -162,9 +162,9 @@ def _onroad_preference(page: str, key: str) -> bool:
   # multi-key reset/repair operations need the offroad transaction boundary;
   # their owners independently recheck that requirement at commit time.
   return bool(page not in ("starport_options", "power", "recording") and key not in AEB_ICON_KEYS.values() and key and key != SETUP_ACTION and key not in (
-    VOACC_KEY, HOLD_KEY, SAFE_MODE, DRIVER_MONITORING_RESET, CALIBRATION_RESET, "IsRhdDetected", "AlphaLongitudinalEnabled",
+    VOACC_KEY, HOLD_KEY, SAFE_MODE, EXTERNAL_RADAR_KEY, DRIVER_MONITORING_RESET, CALIBRATION_RESET, "IsRhdDetected", "AlphaLongitudinalEnabled",
     "ToyotaDashDistanceSync", "ToyotaFarRadarLead", "EarlyRadarLead", "AutoResumeStopSigns", "reset_profiles", "curve_reset", "slc_reset",
-    "conditional:reset",
+    "conditional:reset", "external_radar:remove",
   ) and not is_long_confirm_action(key) and not key.startswith("torque_repair:"))
 
 
@@ -595,6 +595,9 @@ def _question(row: FeatureRow, request: FeatureSettingsRequest) -> str:
     return f"Reset speed-limit offsets to zero? {row.value}. Saved control may resume if its switch is on."
   if key == "curve_reset":
     return "Erase learned curve data? Curve Speed Controller keeps its current On or Off choice."
+  if key == "external_radar:remove":
+    return ("Delete the saved External Radar setup (mode, wiring, offsets and filters) and turn off External Radar Setup? " +
+            "The radar stops being used after restart.")
   if key.startswith("conditional:"):
     return conditional_question(request, row.label, row.unit)
   if key == "reset_profiles":
@@ -1197,7 +1200,7 @@ class SettingsGateway:
         raise SettingsChanged("Default or saved settings changed")
     if intent.page == "pip":
       return self._pip_owner(ctx, live=True, session_valid=session_valid).apply(intent.request)
-    if intent.page == "developer" and intent.request.key in (VOACC_KEY, HOLD_KEY, SAFE_MODE, DRIVER_MONITORING_RESET, CALIBRATION_RESET):
+    if intent.page == "developer" and intent.request.key in (VOACC_KEY, HOLD_KEY, SAFE_MODE, EXTERNAL_RADAR_KEY, DRIVER_MONITORING_RESET, CALIBRATION_RESET):
       return self._device_settings_owner(ctx, live=True, session_valid=session_valid).apply(intent.request)
     if intent.page in ("appearance", "developer"):
       return self._appearance_owner(ctx, live=True, session_valid=session_valid).apply(intent.request)

@@ -132,3 +132,14 @@ assert.equal(route.view.searchPage, '')
 const searchAgain = SettingsPage.setup(searchProps)
 assert.equal(searchAgain.restoredPage, undefined, 'a new search after returning to Toggles starts at its requested page')
 console.log('Settings entry, fresh values, search isolation and scroll restoration passed')
+
+// Removing the External Radar setup returns to its parent; other empty pages and a page with rows stay.
+const emptied = { initialPage: "vehicle", state: { pageLevels: {} }, ensureVisibleSelection() {}, calls: 0, back() { this.calls++ } }
+const onData = SettingsPage.watch["state.data"]
+onData.call(emptied, { page: "vehicle/external_radar", rows: [] })
+assert.equal(emptied.calls, 1)
+onData.call(emptied, { page: "vehicle/external_radar", rows: [{ label: "Mode" }] })
+onData.call(emptied, { page: "vehicle", rows: [] })
+onData.call(emptied, { page: "starport_options", rows: [] })
+onData.call(emptied, null)
+assert.equal(emptied.calls, 1)
