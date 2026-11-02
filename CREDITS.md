@@ -53,3 +53,9 @@ The current StarPilot Controller replaces that historical curvature-primary tune
 ## Uniden radar detector link
 
 The Uniden detector link builds on **inauner's** earlier Uniden R4/R8/R9 work in [inauner/StarPilot, uniden](https://github.com/inauner/StarPilot/tree/c4b694b2ac8742ddec44123d53f1f84d2990b47e) (`uniden_protocol.py`, `uniden_r4.py`, `uniden_radar_d.py`, the Galaxy Uniden panel and the radar alert banner), which established the detector's BLE alert flow and the Galaxy/UI integration approach. This branch's monitor, transport, widgets and tests are a separate implementation on the current StarPilot Bluetooth owner; the experimental settings and speed-limit slowdown logic are not included. The alert parser and command framing are based on AegisX86/UnidenR8wlink (see THIRD_PARTY_NOTICES.md).
+
+## Nanoradar MR76 external radar
+
+The MR76 support (`opendbc_repo/opendbc/dbc/generator/nanoradar/nanoradar_mr76.py`, `opendbc_repo/opendbc/car/external_radar/`, `openpilot/starpilot/car/external_radar/` and `tools/scripts/car/mr76_config.py`) is written fresh for StarPilot. Message IDs, signal layouts and scaling, the sensor-ID address shift, the vendor example object frame and the quick-config frames used as test vectors come from **Morad Sayed's** [MR76_Radar](https://github.com/MoradSayed/MR76_Radar) driver at `2b5d1671360fad5bb5dd8c0cf6403cdc59801dd3`, used as protocol documentation under the BSD 3-Clause License. No driver code is copied. Its notice is retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+**Rick Lan's** [openpilot-ext-radar-addon](https://github.com/eFiniLan/openpilot-ext-radar-addon) showed an add-on MR76 working with openpilot and is credited as prior art. None of its code, DBC or structure is used. Neither author maintains or endorses this implementation.
