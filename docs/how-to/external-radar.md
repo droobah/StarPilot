@@ -38,7 +38,7 @@ Power-cycle the radar and run `scan` again to confirm the new ID stuck.
 ## 2. Wire and mount it
 
 - **Bus:** use a CAN bus the car leaves free if you can. Before wiring, record a drive and confirm in Cabana that the bus is silent. On the 2018–2021 Bolt with a beartech GM harness, CAN1 is free (beartech confirmed this); ask your harness vendor for the pinout. Use a twisted pair for CAN H/L and keep stubs short.
-- **Termination:** the bus needs 120 Ω at each end, about 60 Ω across CAN H and CAN L in total. The MR76 manual warns against putting a multimeter on the radar's pins and doesn't say whether it terminates internally, so ask the seller or Nanoradar. Meter only the car side, with the radar unplugged and everything off: about 120 Ω means that end is already terminated, and open means it needs 120 Ω.
+- **Termination:** the bus needs 120 Ω at each end, about 60 Ω across CAN H and CAN L in total. The MR76 manual warns against putting a multimeter on the radar's pins, and neither it nor the protocol manual says whether the radar terminates internally, so ask the seller or Nanoradar. Meter only the car side, with the radar unplugged and everything off: about 120 Ω means that end is already terminated, and open means it needs 120 Ω. A badly terminated bus loses radar cycles, which shows up as "External radar lost" alerts and skipped counts in the log.
 - **Power:** use a fused circuit that switches with the ignition. The radar draws about 0.3 A at 12 V.
 - **Mounting:** mount it centered and level, facing straight ahead, with the connector on the left as seen from behind looking forward. Lateral readings flip if it's turned over; **Mounted Upside Down** corrects that. Put it behind plastic, never behind metal or metallic paint. Measure the following and enter them in Galaxy:
   - **Forward Offset:** meters from the front bumper to the radar, negative if it sits behind the bumper face.
@@ -72,5 +72,6 @@ In Passive mode, the second line says "Passive mode" instead of "Using vision on
 
 - This is experimental, and the radar isn't part of any safety system. StarPilot never relies on it to stay engaged.
 - At low speed, radard can pick a close radar object in your path as the lead even when the camera sees nothing there. Wrong offsets or yaw can cause unexpected braking, so check them on a Passive drive before using Active.
-- The left/right sign of the radar's lateral output and the object quality and extended-info messages (`0x60C`, `0x60D`) haven't been confirmed against hardware yet.
+- The radar isn't told the car's speed, so the objects it labels oncoming may include slower cars ahead. That's why **Ignore Oncoming Traffic** is off by default.
+- The left/right sign of the radar's lateral output was confirmed on the bench with the connector on the left as seen from behind. If yours is mounted the other way up, turn on **Mounted Upside Down**, and check the first Passive drive either way.
 - The startup address check only sees traffic sent during fingerprinting. Some modules only transmit while driving, so check a whole drive in Cabana as well.
